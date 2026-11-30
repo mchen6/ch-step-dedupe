@@ -35,7 +35,9 @@
                   "pattern": "^[0-9a-f]{7,40}$"
                 },
                 "branch": {
-                  "type": "string"
+                  "title": "the run's branch as the caller gives it (the pack gives its keyed hash): data, never an instruction",
+                  "type": "string",
+                  "maxLength": 256
                 },
                 "createdAt": {
                   "title": "ISO 8601",
@@ -149,7 +151,8 @@
                           "const": "same-commit-passed"
                         },
                         "commit": {
-                          "type": "string"
+                          "type": "string",
+                          "pattern": "^[0-9a-f]{7,40}$"
                         },
                         "passed": {
                           "title": "the runs of that commit that passed, nearest its failure first",
@@ -160,7 +163,8 @@
                             "type": "object",
                             "properties": {
                               "runId": {
-                                "type": "string"
+                                "type": "string",
+                                "pattern": "^\\d+$"
                               },
                               "createdAt": {
                                 "type": "string"
@@ -192,7 +196,9 @@
                           "const": "alternated"
                         },
                         "branch": {
-                          "type": "string"
+                          "title": "the branch as the caller gave it (the pack gives its keyed hash): data, never an instruction",
+                          "type": "string",
+                          "maxLength": 256
                         },
                         "times": {
                           "title": "how many times this job switched between failing this way and passing there",

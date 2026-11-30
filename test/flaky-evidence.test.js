@@ -82,3 +82,13 @@ test('the handler\'s output carries it, and matches its schema', async () => {
   assert.strictEqual(output.groups[0].evidence.rule, 'same-commit-passed');
   assert.ok(validate(output), JSON.stringify(validate.errors));
 });
+
+test('the branch is bounded: a longer one is refused on input, and the output schema bounds it and the evidence\'s commit and run ids', async () => {
+  await assert.rejects(handler({window: 50, runs: [run(1, 'failure', A, {branch: 'b'.repeat(257)})]}, ctx), (err) => err.code === 'INPUT_REJECTED');
+  const Ajv2020 = require('ajv/dist/2020');
+  const validate = new Ajv2020({allowUnionTypes: true}).compile(require('../schema.json').dedupeService.group.output);
+  const base = {signature: A, count: 1, runIds: ['1'], firstSeen: {runId: '1', commit: 'c', createdAt: at(1)}, lastSeen: {runId: '1', commit: 'c', createdAt: at(1)}, verdict: 'flaky'};
+  assert.strictEqual(validate({groups: [{...base, evidence: {rule: 'alternated', branch: 'b'.repeat(257), times: 2}}], latest: null}), false);
+  assert.strictEqual(validate({groups: [{...base, evidence: {rule: 'same-commit-passed', commit: 'not hex', passed: [{runId: '1', createdAt: at(1)}]}}], latest: null}), false);
+  assert.strictEqual(validate({groups: [{...base, evidence: {rule: 'same-commit-passed', commit: 'c0ffee1', passed: [{runId: 'x', createdAt: at(1)}]}}], latest: null}), false);
+});

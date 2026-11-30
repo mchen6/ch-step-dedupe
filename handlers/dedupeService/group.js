@@ -18,7 +18,7 @@ function isTime(t) {
 const isRun = (r) => r != null
   && typeof r.runId === 'string' && /^\d+$/.test(r.runId)
   && CONCLUSIONS.includes(r.conclusion)
-  && typeof r.commit === 'string' && /^[0-9a-f]{7,40}$/.test(r.commit) && typeof r.branch === 'string'
+  && typeof r.commit === 'string' && /^[0-9a-f]{7,40}$/.test(r.commit) && typeof r.branch === 'string' && r.branch.length <= 256
   && isTime(r.createdAt)
   && (r.signature === undefined || (r.conclusion === 'failure' && typeof r.signature === 'string' && /^[0-9a-f]{64}$/.test(r.signature)))
   && (r.passedOnRerun === undefined || (r.conclusion === 'failure' && typeof r.passedOnRerun === 'boolean'));
