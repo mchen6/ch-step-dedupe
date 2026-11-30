@@ -11,7 +11,7 @@
             "title": "how many of the most recent runs to consider",
             "type": "integer",
             "minimum": 1,
-            "maximum": 100
+            "maximum": 300
           },
           "runs": {
             "type": "array",

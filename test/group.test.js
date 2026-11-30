@@ -105,7 +105,7 @@ test('handler validates its input', async () => {
   const invalid = (err) => err.code === 'INPUT_REJECTED';
   const good = run(1, 'failure', A);
   for (const bad of [
-    {}, null, {window: 0, runs: []}, {window: 101, runs: []}, {window: 50},
+    {}, null, {window: 0, runs: []}, {window: 301, runs: []}, {window: 50},
     {window: 50, runs: [{...good, conclusion: 'cancelled'}]},
     {window: 50, runs: [{...good, runId: 1001}]},
     {window: 50, runs: [{...good, signature: 'not-a-hash'}]},
@@ -152,4 +152,19 @@ test('a failure that passed on a rerun of the same run (passedOnRerun) is flaky'
   for (const bad of [{...run(2, 'failure', A), passedOnRerun: 'yes'}, {...run(2, 'success'), passedOnRerun: true}]) {
     await assert.rejects(group({window: 50, runs: [bad]}), (err) => err.code === 'INPUT_REJECTED', JSON.stringify(bad));
   }
+});
+
+// A window of up to 300 runs (the pack lists them in up to three pages of 100): refused at 101 before
+test('a window of 300 runs is grouped, counted over all of them; 301 is refused', async () => {
+  const handler = require('../handlers/dedupeService/group');
+  const ctx = {error: (code, message) => Object.assign(new Error(message), {code})};
+  // (minute i of the day: 300 runs across five hours)
+  const runs = Array.from({length: 300}, (_, i) => ({...run(i, 'failure', A),
+    createdAt: `2026-11-11T${String(Math.floor(i / 60)).padStart(2, '0')}:${String(i % 60).padStart(2, '0')}:00Z`}));
+  const {output} = await handler({window: 300, runs}, ctx);
+  assert.strictEqual(output.groups.length, 1);
+  assert.strictEqual(output.groups[0].count, 300);
+  await assert.rejects(handler({window: 301, runs}, ctx), (err) => err.code === 'INPUT_REJECTED' && /from 1 to 300/.test(err.message));
+  const schema = require('../schema.json').dedupeService.group.input.properties.window;
+  assert.strictEqual(schema.maximum, 300);
 });
