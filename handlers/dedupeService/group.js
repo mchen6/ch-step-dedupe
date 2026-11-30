@@ -2,7 +2,8 @@
 // ch-step-dedupe/dedupeService.group: {window, runs} -> {groups, latest}.
 const {groupFailures} = require('../../lib/group');
 
-const MAX_WINDOW = 100;
+// (300: a scenario lists up to three pages of 100 runs)
+const MAX_WINDOW = 300;
 const ISO = /^(\d{4})-(\d\d)-(\d\d)T(\d\d):(\d\d):(\d\d)(?:\.\d+)?(?:Z|[+-]\d\d:\d\d)$/;
 const CONCLUSIONS = ['failure', 'success', 'other'];
 
